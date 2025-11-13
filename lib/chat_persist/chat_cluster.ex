@@ -1,29 +1,30 @@
 defmodule ChatPersist.ChatCluster do
   @moduledoc """
-  Cluster utilities useing :pg for cross-node process group
+  Cluster utilities using :pg for cross-node process group
   """
 
-  @group :chat_room_group
+  # Gunakan :pg default scope (tidak perlu custom group)
+  @pg_scope :pg
 
   @doc """
   Join current process (or given pid) to a room group.
   """
-  def join(room, pid \\self()) do
-    :pg.join(@group, room, pid)
+  def join(room, pid \\ self()) do
+    :pg.join(@pg_scope, room, pid)
   end
 
   @doc """
   Leave room group.
   """
   def leave(room, pid \\ self()) do
-    :pg.leave(@group, room, pid)
+    :pg.leave(@pg_scope, room, pid)
   end
 
   @doc """
   List members (PIDs) in a room
   """
   def members(room) do
-    :pg.get_members(@group, room)
+    :pg.get_members(@pg_scope, room)
   end
 
   @doc """
@@ -35,5 +36,4 @@ defmodule ChatPersist.ChatCluster do
     end
     :ok
   end
-
 end

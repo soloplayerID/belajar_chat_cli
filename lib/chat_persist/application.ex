@@ -3,13 +3,14 @@ defmodule ChatPersist.Application do
 
   @impl true
   def start(_type, _args) do
-    children = [
-      # Start the PG process supervisor
-      %{
-        id: :pg,
-        start: {:pg, :start_link, []}
-      },
+    # Manually start :pg BEFORE supervision tree
+    # This ensures :pg is running before any children try to use it
+    case :pg.start_link() do
+      {:ok, _pid} -> :ok
+      {:error, {:already_started, _pid}} -> :ok
+    end
 
+    children = [
       # Cache layer
       {ChatPersist.ChatCache, []}
     ]

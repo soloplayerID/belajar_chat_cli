@@ -6,7 +6,7 @@ defmodule ChatPersist.ChatCache do
 
   # ------ Public API -------
 
-  def start_link(_) do
+  def start_link(_opts) do
     GenServer.start_link(__MODULE__, %{}, name: __MODULE__)
   end
 
@@ -25,10 +25,10 @@ defmodule ChatPersist.ChatCache do
   # ------ Callbacks ------
 
   @impl true
-  def init(_) do
+  def init(state) do
     # Create ETS if not exist
     :ets.new(@ets_table, [:named_table, :bag, :public, read_concurrency: true])
-    {:ok, %{}}
+    {:ok, state}
   end
 
   @impl true
